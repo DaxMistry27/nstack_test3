@@ -44,16 +44,16 @@ When a user logs in, the server generates both tokens, stores them in the databa
 sequenceDiagram
     actor Client
     participant Server as Express Server
-    database DB as PostgreSQL DB
+    participant DB as PostgreSQL DB
 
     Client->>Server: POST /auth/login (email, password)
     Server->>DB: Fetch user by email
     DB-->>Server: User record (with hashed password)
     Server->>Server: Verify bcrypt password hash
-    Note over Server: Generate Access Token (15m)<br/>Generate Refresh Token (7d)
+    Note over Server: Generate Access Token (15m)<br>Generate Refresh Token (7d)
     Server->>DB: Create TokenStorage record (tokens & expiries)
     DB-->>Server: Saved record
-    Note over Server: Set HttpOnly cookies:<br/>- accessToken<br/>- refreshToken
+    Note over Server: Set HttpOnly cookies:<br>- accessToken<br>- refreshToken
     Server-->>Client: 200 OK Response (JSON user payload)
 ```
 
@@ -68,32 +68,35 @@ sequenceDiagram
     actor Client
     participant MW as authMiddleware
     participant Jwt as JWT Library
-    database DB as PostgreSQL DB
+    participant DB as PostgreSQL DB
     participant Controller as Controller Route
 
     Client->>MW: API Request (with cookies)
     Note over MW: Extract accessToken from cookies
+
     alt accessToken missing
         MW-->>Client: 401 Unauthorized (Access token missing)
     else accessToken present
         MW->>Jwt: Verify token with ACCESS_TOKEN_SECRET
-        alt JWT Invalid or Expired
-            Jwt-->>MW: JsonWebTokenError
-            MW-->>Client: 401 Unauthorized (Invalid or expired token)
-        else JWT Valid
-            Jwt-->>MW: Decoded payload (id, role)
-            MW->>DB: Query TokenStorage where accessToken = token
-            alt TokenStorage not found (Token Revoked)
-                DB-->>MW: Null
-                MW-->>Client: 401 Unauthorized (Invalid or expired token)
-            else TokenStorage exists (Token Active)
-                DB-->>MW: Token record
-                MW->>DB: Query User by Decoded id
-                DB-->>MW: User record
-                Note over MW: Attach User payload to req.user
-                MW->>Controller: next()
-            end
-        end
+    end
+
+    alt JWT Invalid or Expired
+        Jwt-->>MW: JsonWebTokenError
+        MW-->>Client: 401 Unauthorized (Invalid or expired token)
+    else JWT Valid
+        Jwt-->>MW: Decoded payload (id, role)
+        MW->>DB: Query TokenStorage where accessToken = token
+    end
+
+    alt TokenStorage not found (Token Revoked)
+        DB-->>MW: Null
+        MW-->>Client: 401 Unauthorized (Invalid or expired token)
+    else TokenStorage exists (Token Active)
+        DB-->>MW: Token record
+        MW->>DB: Query User by Decoded id
+        DB-->>MW: User record
+        Note over MW: Attach User payload to req.user
+        MW->>Controller: next()
     end
 ```
 
@@ -107,7 +110,7 @@ When the 15-minute Access Token expires, clients call `/auth/refresh` to obtain 
 sequenceDiagram
     actor Client
     participant Server as Express Server
-    database DB as PostgreSQL DB
+    participant DB as PostgreSQL DB
 
     Client->>Server: POST /auth/refresh (with refreshToken cookie)
     Note over Server: Extract refreshToken from cookies
@@ -121,7 +124,7 @@ sequenceDiagram
         Note over Server: Generate new Access Token (15m)
         Server->>DB: Update TokenStorage accessToken with new token
         DB-->>Server: Updated record
-        Note over Server: Set HttpOnly cookie:<br/>- accessToken
+        Note over Server: Set HttpOnly cookie:<br>- accessToken
         Server-->>Client: 200 OK Response (JSON success)
     end
 ```
@@ -136,13 +139,13 @@ Unlike stateless JWT systems where tokens remain valid until their natural expir
 sequenceDiagram
     actor Client
     participant Server as Express Server
-    database DB as PostgreSQL DB
+    participant DB as PostgreSQL DB
 
     Client->>Server: POST /auth/logout (Authenticated request)
     Note over Server: Extract accessToken & refreshToken
     Server->>DB: Delete TokenStorage records matching tokens
     DB-->>Server: Confirmation
-    Note over Server: Clear response cookies:<br/>- accessToken (maxAge=0)<br/>- refreshToken (maxAge=0)
+    Note over Server: Clear response cookies:<br>- accessToken (maxAge=0)<br>- refreshToken (maxAge=0)
     Server-->>Client: 200 OK Response (Logout successful)
 ```
 
