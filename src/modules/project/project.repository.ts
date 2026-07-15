@@ -16,8 +16,11 @@ export class ProjectRepository {
         });
     }
 
-    async findAllProjects() {
+    async findAllProjects(userId: number) {
         return prisma.project.findMany({
+            where:{
+                ownerId:userId
+            },
             include: {
                 owner: {
                     select: {
@@ -33,10 +36,11 @@ export class ProjectRepository {
         });
     }
 
-    async findProjectById(id: number) {
+    async findProjectById(id: number,userId:number) {
         return prisma.project.findUnique({
             where: {
                 id,
+                ownerId:userId
             },
         });
     }
@@ -50,8 +54,8 @@ export class ProjectRepository {
         });
     }
 
-    async deleteProject(id: number) {
-        const project = await this.findProjectById(id);
+    async deleteProject(id: number,userId:number) {
+        const project = await this.findProjectById(id,userId);
 
         if (!project) {
             return null;

@@ -1,4 +1,5 @@
 import prisma from '../../config/db.js';
+import type { UpdateTaskDto } from './dto/task.dto.js';
 
 export class TaskRepository {
     async findProjectById(projectId: number) {
@@ -14,7 +15,7 @@ export class TaskRepository {
 
     async createTask(data: {
         title: string;
-        description?: string;
+        description: string;
         projectId: number;
     }) {
         return prisma.task.create({
@@ -49,11 +50,7 @@ export class TaskRepository {
     async updateTask(
         id: number,
         projectId: number,
-        data: {
-            title?: string;
-            description?: string | null;
-            status?: 'TODO' | 'IN_PROGRESS' | 'COMPLETED';
-        },
+        data: UpdateTaskDto,
     ) {
         const task = await this.findTaskById(id, projectId);
 

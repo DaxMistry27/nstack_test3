@@ -11,7 +11,7 @@ export interface CreateTaskDto {
 export interface UpdateTaskDto {
     title?: string;
 
-    description?: string | null;
+    description?: string;
 
     status?: TaskStatus;
 }

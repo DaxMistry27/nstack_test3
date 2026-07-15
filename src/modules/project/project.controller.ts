@@ -199,7 +199,7 @@ export class ProjectController {
 
             const projectId = Number(req.params.id);
 
-            await this.projectService.deleteProject(projectId);
+            await this.projectService.deleteProject(projectId,userId);
 
             sendResponse(
                 res,
