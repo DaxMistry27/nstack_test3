@@ -22,12 +22,15 @@ export class ProjectService {
         return project;
     }
 
-    async getProjects(userId:number) {
+    async getProjects(userId: number) {
         return this.projectRepository.findAllProjects(userId);
     }
 
-    async getProjectById(id: number,userId:number) {
-        const project = await this.projectRepository.findProjectById(id,userId);
+    async getProjectById(id: number, userId: number) {
+        const project = await this.projectRepository.findProjectById(
+            id,
+            userId,
+        );
 
         if (!project) {
             throw new AppError(
@@ -41,7 +44,10 @@ export class ProjectService {
     }
 
     async updateProject(id: number, ownerId: number, data: UpdateProjectDto) {
-        const project = await this.projectRepository.findProjectById(id,ownerId);
+        const project = await this.projectRepository.findProjectById(
+            id,
+            ownerId,
+        );
 
         if (!project) {
             throw new AppError(
@@ -69,8 +75,8 @@ export class ProjectService {
         return updatedProject;
     }
 
-    async deleteProject(id: number,userId:number) {
-        const project = await this.projectRepository.deleteProject(id,userId);
+    async deleteProject(id: number, userId: number) {
+        const project = await this.projectRepository.deleteProject(id, userId);
 
         if (!project) {
             throw new AppError(

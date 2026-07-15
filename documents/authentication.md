@@ -21,11 +21,13 @@ Unlike traditional REST APIs that require clients to manage and attach header-ba
 The API manages two types of JSON Web Tokens:
 
 ### 1. Access Token (`accessToken`)
+
 - **Expires**: 15 minutes.
 - **Payload**: User ID (`id`), email (`email`), and system role (`role`).
 - **Signature**: Verified using `ACCESS_TOKEN_SECRET`.
 
 ### 2. Refresh Token (`refreshToken`)
+
 - **Expires**: 7 days.
 - **Payload**: User ID (`id`).
 - **Signature**: Verified using `REFRESH_TOKEN_SECRET`.
@@ -35,6 +37,7 @@ The API manages two types of JSON Web Tokens:
 ## 🔄 Sequence Diagrams
 
 ### Login Flow
+
 When a user logs in, the server generates both tokens, stores them in the database (`TokenStorage`), and sets them in `HttpOnly` response cookies.
 
 ```mermaid
@@ -57,6 +60,7 @@ sequenceDiagram
 ---
 
 ### Request Verification Middleware Flow
+
 For every authenticated route, the `authMiddleware` validates both the JWT structure and checks if the token is active in the database.
 
 ```mermaid
@@ -96,6 +100,7 @@ sequenceDiagram
 ---
 
 ### Refresh Token Flow
+
 When the 15-minute Access Token expires, clients call `/auth/refresh` to obtain a new Access Token without requiring the user to re-enter credentials.
 
 ```mermaid
@@ -124,6 +129,7 @@ sequenceDiagram
 ---
 
 ### Logout Revocation Flow
+
 Unlike stateless JWT systems where tokens remain valid until their natural expiration, this API supports instantaneous revocation (session killing) on logout.
 
 ```mermaid
@@ -157,6 +163,7 @@ router.delete<ProjectParamsDto>(
 ```
 
 ### Middleware logic:
+
 1. Validates that the request has passed through `authMiddleware` first (verifying `req.user` is defined).
 2. Checks if `req.user.role` matches one of the array elements allowed by the route decorator.
 3. If no match is found, intercepts the request and throws a `403 Forbidden` (`AppError` with type `ErrorType.FORBIDDEN`).

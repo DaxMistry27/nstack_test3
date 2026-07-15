@@ -115,14 +115,14 @@ cp .env.example .env
 
 ### Required Variables
 
-| Name | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `PORT` | `Number` | `3000` | Server listening port |
-| `NODE_ENV` | `'development' \| 'production' \| 'test'` | `'development'` | Environment state |
-| `DATABASE_URL` | `String` | *(Required)* | PostgreSQL connection URL string |
-| `CROSS_ORIGIN_URL`| `String` | *(Required)* | Allowed CORS origin (e.g. `http://localhost:3000`) |
-| `ACCESS_TOKEN_SECRET`| `String`| *(Required)* | Secret key to sign JWT Access Tokens (min 15m lifetime) |
-| `REFRESH_TOKEN_SECRET`|`String`| *(Required)* | Secret key to sign JWT Refresh Tokens (min 7d lifetime) |
+| Name                   | Type                                      | Default         | Description                                             |
+| :--------------------- | :---------------------------------------- | :-------------- | :------------------------------------------------------ |
+| `PORT`                 | `Number`                                  | `3000`          | Server listening port                                   |
+| `NODE_ENV`             | `'development' \| 'production' \| 'test'` | `'development'` | Environment state                                       |
+| `DATABASE_URL`         | `String`                                  | _(Required)_    | PostgreSQL connection URL string                        |
+| `CROSS_ORIGIN_URL`     | `String`                                  | _(Required)_    | Allowed CORS origin (e.g. `http://localhost:3000`)      |
+| `ACCESS_TOKEN_SECRET`  | `String`                                  | _(Required)_    | Secret key to sign JWT Access Tokens (min 15m lifetime) |
+| `REFRESH_TOKEN_SECRET` | `String`                                  | _(Required)_    | Secret key to sign JWT Refresh Tokens (min 7d lifetime) |
 
 ---
 
@@ -136,6 +136,7 @@ cp .env.example .env
 ### 1. Install Dependencies
 
 Install project packages:
+
 ```bash
 npm install
 ```
@@ -143,6 +144,7 @@ npm install
 ### 2. Setup the Database
 
 Generate Prisma Client and apply the database migrations to your PostgreSQL server:
+
 ```bash
 # Apply migrations to database
 npx prisma migrate dev --name init
@@ -191,34 +193,34 @@ npm run format:check
 
 ### 🔐 Authentication Module (`/auth`)
 
-| Method | Endpoint | Description | Auth Required |
-| :--- | :--- | :--- | :--- |
-| **POST** | `/auth/register` | Register a new user | None |
-| **POST** | `/auth/login` | Login user, sets `accessToken` and `refreshToken` in cookies | None |
-| **POST** | `/auth/refresh` | Obtain a new access token using refresh token cookie | None |
-| **POST** | `/auth/logout` | Revoke tokens in DB and clear response cookies | Yes (Access + Refresh) |
+| Method   | Endpoint         | Description                                                  | Auth Required          |
+| :------- | :--------------- | :----------------------------------------------------------- | :--------------------- |
+| **POST** | `/auth/register` | Register a new user                                          | None                   |
+| **POST** | `/auth/login`    | Login user, sets `accessToken` and `refreshToken` in cookies | None                   |
+| **POST** | `/auth/refresh`  | Obtain a new access token using refresh token cookie         | None                   |
+| **POST** | `/auth/logout`   | Revoke tokens in DB and clear response cookies               | Yes (Access + Refresh) |
 
 ### 📁 Project Module (`/projects`)
 
-| Method | Endpoint | Description | Auth Required | Allowed Roles |
-| :--- | :--- | :--- | :--- | :--- |
-| **POST** | `/projects` | Create a new project | Yes | `USER`, `ADMIN` |
-| **GET** | `/projects` | Get all projects in the system | Yes | `USER`, `ADMIN` |
-| **GET** | `/projects/:id` | Get details of a single project | Yes | `USER`, `ADMIN` |
-| **PATCH**| `/projects/:id` | Update project details (Owner restriction) | Yes | `USER`, `ADMIN` |
-| **DELETE**| `/projects/:id` | Delete project (Cascades tasks & tokens) | Yes | `ADMIN` only |
+| Method     | Endpoint        | Description                                | Auth Required | Allowed Roles   |
+| :--------- | :-------------- | :----------------------------------------- | :------------ | :-------------- |
+| **POST**   | `/projects`     | Create a new project                       | Yes           | `USER`, `ADMIN` |
+| **GET**    | `/projects`     | Get all projects in the system             | Yes           | `USER`, `ADMIN` |
+| **GET**    | `/projects/:id` | Get details of a single project            | Yes           | `USER`, `ADMIN` |
+| **PATCH**  | `/projects/:id` | Update project details (Owner restriction) | Yes           | `USER`, `ADMIN` |
+| **DELETE** | `/projects/:id` | Delete project (Cascades tasks & tokens)   | Yes           | `ADMIN` only    |
 
 ### 📝 Task Module (`/projects/:projectId/tasks`)
 
 Nested endpoints under the parent project:
 
-| Method | Endpoint | Description | Auth Required | Allowed Roles |
-| :--- | :--- | :--- | :--- | :--- |
-| **POST** | `/projects/:projectId/tasks` | Create a task under a project | Yes | `USER`, `ADMIN` |
-| **GET** | `/projects/:projectId/tasks` | Get all tasks belonging to a project | Yes | `USER`, `ADMIN` |
-| **GET** | `/projects/:projectId/tasks/:id`| Get details of a single task | Yes | `USER`, `ADMIN` |
-| **PATCH**| `/projects/:projectId/tasks/:id`| Update a task's title, description, or status | Yes | `USER`, `ADMIN` |
-| **DELETE**| `/projects/:projectId/tasks/:id`| Delete a task under a project | Yes | `USER`, `ADMIN` |
+| Method     | Endpoint                         | Description                                   | Auth Required | Allowed Roles   |
+| :--------- | :------------------------------- | :-------------------------------------------- | :------------ | :-------------- |
+| **POST**   | `/projects/:projectId/tasks`     | Create a task under a project                 | Yes           | `USER`, `ADMIN` |
+| **GET**    | `/projects/:projectId/tasks`     | Get all tasks belonging to a project          | Yes           | `USER`, `ADMIN` |
+| **GET**    | `/projects/:projectId/tasks/:id` | Get details of a single task                  | Yes           | `USER`, `ADMIN` |
+| **PATCH**  | `/projects/:projectId/tasks/:id` | Update a task's title, description, or status | Yes           | `USER`, `ADMIN` |
+| **DELETE** | `/projects/:projectId/tasks/:id` | Delete a task under a project                 | Yes           | `USER`, `ADMIN` |
 
 ---
 
@@ -236,6 +238,7 @@ For deeper understanding of internal systems, look inside the `documents/` folde
 ## 🧪 Testing with Postman
 
 An pre-configured Postman Collection is provided in the codebase:
+
 - **Location**: [documents/Test3.json](file:///c:/Users/RAJESH MISTRRY/Desktop/Nstack-Training/Typescript with express/Test3/documents/Test3.json)
 - **CORS & Cookies**: Since the API sets token values inside `HttpOnly` cookies, Postman will automatically save and assign these cookies back to standard requests during test runs. No manual configuration of `Bearer Token` headers is necessary!
 - **Variables**: Configure a Postman Environment with `baseUrl` referencing your local host URL (e.g. `http://localhost:3000`).

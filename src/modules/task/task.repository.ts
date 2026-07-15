@@ -47,11 +47,7 @@ export class TaskRepository {
         });
     }
 
-    async updateTask(
-        id: number,
-        projectId: number,
-        data: UpdateTaskDto,
-    ) {
+    async updateTask(id: number, projectId: number, data: UpdateTaskDto) {
         const task = await this.findTaskById(id, projectId);
 
         if (!task) {
